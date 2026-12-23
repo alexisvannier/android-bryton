@@ -19,6 +19,10 @@ L'entrée « Sorties vélo » du menu n'est visible que par les administrateurs.
 - La carte charge ses images depuis OpenStreetMap, qui voit donc la zone affichée.
 - Le relief est téléchargé une fois par carré de 1°, soit 26 Mo sur le disque. Seul le nom du carré, comme `N48E002`, est demandé.
 
+## Installation
+
+Ajoute le dépôt `https://github.com/alexisvannier/android-bryton` dans la boutique d'applications (menu en haut à droite, « Dépôts »), puis installe « Bryton Traces ».
+
 ## Installation locale
 
 1. Copie ce dossier dans `/addons/bryton_traces` sur Home Assistant (partage Samba `addons`, ou SSH).
