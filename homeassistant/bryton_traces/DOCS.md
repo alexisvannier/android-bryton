@@ -3,6 +3,7 @@
 ## Utilisation
 
 - **Ajouter des .fit** : choisis un ou plusieurs fichiers. Sur le téléphone, ils sont dans `Téléchargements/BrytonFit`. Une sortie déjà présente n'est pas ajoutée deux fois.
+- **Choisir une période** : touche une année, puis un mois. La page s'ouvre sur le mois le plus récent.
 - **Ouvrir une sortie** : touche sa ligne. Survole une courbe, ou touche le tracé, pour suivre le même point sur la carte et les courbes.
 - **Corbeille** : efface définitivement la sortie de la base, après confirmation.
 

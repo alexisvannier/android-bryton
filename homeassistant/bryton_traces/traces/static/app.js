@@ -44,34 +44,67 @@ function say(message) {
 // ---------- List ----------
 
 let opened = null; // { id, close }
+let rides = [];
+let year = null, month = null; // shown period; month is 0 to 11
+
+const yearOf = (r) => new Date(r.start * 1000).getFullYear();
+const monthOf = (r) => new Date(r.start * 1000).getMonth();
+const sum = (items) => items.reduce((total, r) => total + r.distance, 0);
+const count = (n) => `${n} sortie${n > 1 ? "s" : ""}`;
+const wholeKm = (m) => `${number(m / 1000)} km`;
+const monthName = (m) => new Date(2000, m, 1).toLocaleString("fr-FR", { month: "long" });
+const distinct = (values) => [...new Set(values)].sort((a, b) => a - b);
 
 async function refresh() {
-  let rides;
   try {
-    rides = await api("api/rides");
+    rides = await api("api/rides"); // most recent first
   } catch (e) {
     return say(`Impossible de lire la liste : ${e.message}`);
   }
-  opened?.close();
-  const total = rides.reduce((sum, r) => sum + r.distance, 0);
-  $("total").textContent = rides.length ? `${rides.length} sortie${rides.length > 1 ? "s" : ""} · ${km(total)} parcourus` : "";
-  const nodes = [];
-  if (!rides.length) nodes.push(el("p", { className: "muted" }, "Aucune sortie pour l'instant. Ajoute les fichiers .fit du dossier Téléchargements/BrytonFit de ton téléphone."));
-  const months = Map.groupBy ? Map.groupBy(rides, month) : group(rides);
-  for (const [name, items] of months) {
-    const sum = items.reduce((s, r) => s + r.distance, 0);
-    nodes.push(el("h2", {}, name, el("span", { className: "muted" }, km(sum))));
-    nodes.push(...items.map(rideNode));
-  }
-  $("list").replaceChildren(...nodes);
+  render();
 }
 
-const month = (r) => date(r.start, { month: "long", year: "numeric" });
+/** Shows the chosen year and month, or the most recent ones if they no longer have rides. */
+function render() {
+  opened?.close();
+  $("total").textContent = rides.length ? `${count(rides.length)} · ${km(sum(rides))} parcourus` : "";
+  $("periods").hidden = !rides.length;
+  if (!rides.length) {
+    $("list").replaceChildren(el("p", { className: "muted" }, "Aucune sortie pour l'instant. Ajoute les fichiers .fit du dossier Téléchargements/BrytonFit de ton téléphone."));
+    return;
+  }
+  const years = distinct(rides.map(yearOf));
+  if (!years.includes(year)) {
+    year = years.at(-1);
+    month = null;
+  }
+  const inYear = rides.filter((r) => yearOf(r) === year);
+  const months = distinct(inYear.map(monthOf));
+  if (!months.includes(month)) month = months.at(-1);
 
-function group(rides) {
-  const map = new Map();
-  for (const r of rides) map.set(month(r), [...(map.get(month(r)) || []), r]);
-  return map;
+  tabs($("years"), years, year, (y) => [el("strong", {}, String(y)), ...(y === year ? [el("span", {}, `(${wholeKm(sum(inYear))})`)] : [])],
+    (y) => { year = y; month = null; });
+  tabs($("months"), months, month, (m) => {
+    const items = inYear.filter((r) => monthOf(r) === m);
+    return [el("strong", {}, `${monthName(m)} (${items.length})`), el("span", {}, wholeKm(sum(items)))];
+  }, (m) => { month = m; });
+  $("list").replaceChildren(...inYear.filter((r) => monthOf(r) === month).map(rideNode));
+}
+
+function tabs(nav, values, active, label, choose) {
+  nav.replaceChildren(...values.map((v) => {
+    const button = el("button", { type: "button", className: "tab" }, ...label(v));
+    if (v === active) button.setAttribute("aria-current", "true");
+    button.onclick = () => {
+      choose(v);
+      render();
+      nav.querySelector("[aria-current]").focus();
+    };
+    return button;
+  }));
+  // Keep the active tab visible when the row scrolls, without moving the page.
+  const current = nav.querySelector("[aria-current]");
+  nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
 }
 
 function rideNode(ride) {

@@ -1,5 +1,5 @@
 name: "Bryton Traces"
-version: "0.1.0"
+version: "0.2.0"
 slug: "bryton_traces"
 description: "Liste, carte et courbes de tes sorties vélo enregistrées en .fit"
 arch:
