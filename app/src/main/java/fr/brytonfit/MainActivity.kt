@@ -6,14 +6,18 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
     private lateinit var button: Button
     private lateinit var check: Button
+    private lateinit var counter: TextView
+    private lateinit var bar: ProgressBar
     private lateinit var journal: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +27,8 @@ class MainActivity : Activity() {
             text = "Vérifier maintenant"
             setOnClickListener { startForegroundService(Intent(context, SyncService::class.java)) }
         }
+        counter = TextView(this).apply { textSize = 20f }
+        bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         journal = TextView(this).apply { setTextIsSelectable(true) }
         val pad = (16 * resources.displayMetrics.density).toInt()
         setContentView(LinearLayout(this).apply {
@@ -31,6 +37,8 @@ class MainActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             addView(button)
             addView(check)
+            addView(counter)
+            addView(bar)
             addView(ScrollView(context).apply { addView(journal) })
         })
     }
@@ -67,6 +75,15 @@ class MainActivity : Activity() {
     private fun refresh() {
         button.text = if (SyncService.running) "Arrêter" else "Démarrer"
         check.isEnabled = SyncService.running
+        val progress = SyncService.progress
+        val visibility = if (progress == null) View.GONE else View.VISIBLE
+        counter.visibility = visibility
+        bar.visibility = visibility
+        if (progress != null) {
+            counter.text = progress.text
+            bar.max = progress.total
+            bar.progress = progress.current
+        }
         journal.text = Journal.text()
     }
 }

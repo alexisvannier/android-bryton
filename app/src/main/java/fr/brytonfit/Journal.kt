@@ -21,6 +21,11 @@ object Journal {
             lines.addFirst("${LocalTime.now().truncatedTo(ChronoUnit.SECONDS)}  $message")
             if (lines.size > MAX) lines.removeLast()
         }
+        changed()
+    }
+
+    /** Refreshes the screen. */
+    fun changed() {
         main.post { onChange?.invoke() }
     }
 

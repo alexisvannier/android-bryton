@@ -23,7 +23,8 @@ class SyncSessionTest {
         override fun stopTimer() { timer = false }
         override fun isSaved(id: Int) = id in saved
         override fun save(id: Int?, ride: ByteArray): Boolean { saved[id] = ride; return true }
-        override fun progress(done: Int, total: Int) = Unit
+        val progress = mutableListOf<String>()
+        override fun progress(current: Int, total: Int) { progress += "$current/$total" }
         override fun log(message: String) { logs += message }
     }
 
@@ -87,6 +88,20 @@ class SyncSessionTest {
         rides.forEach { (id, data) -> assertArrayEquals(data, phone.saved[id]) }
         assertFalse(session.busy)
         assertFalse(phone.timer)
+    }
+
+    @Test fun countsRidesAndClearsTheCounterAtTheEnd() {
+        assumeTrue(rides.size == 3)
+        session.start()
+        runDevice()
+        assertEquals(listOf("1/3", "2/3", "3/3", "0/0"), phone.progress)
+    }
+
+    @Test fun retryDoesNotExceedTheTotal() {
+        assumeTrue(rides.size == 3)
+        session.start()
+        runDevice(refuse = setOf(rides.keys.first()))
+        assertEquals(listOf("1/3", "1/3", "2/3", "3/3", "0/0"), phone.progress)
     }
 
     @Test fun skipsSavedRides() {

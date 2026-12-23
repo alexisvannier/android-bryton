@@ -23,6 +23,10 @@ import java.io.File
 import java.io.PrintWriter
 import java.util.UUID
 
+class Progress(val current: Int, val total: Int) {
+    val text get() = "Téléchargement $current/$total"
+}
+
 /** Waits for the Rider One and downloads its new rides each time it connects. */
 @SuppressLint("MissingPermission") // MainActivity starts the service only once permissions are granted
 class SyncService : Service() {
@@ -211,7 +215,11 @@ class SyncService : Service() {
             false
         }
 
-        override fun progress(done: Int, total: Int) = show("Téléchargement $done / $total")
+        override fun progress(current: Int, total: Int) {
+            progress = if (total > 0) Progress(current, total) else null
+            Journal.changed()
+            progress?.let { show(it.text) }
+        }
 
         override fun log(message: String) {
             raw?.flush()
@@ -231,6 +239,7 @@ class SyncService : Service() {
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .apply { progress?.let { setProgress(it.total, it.current, false) } }
             .setContentIntent(
                 PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
             )
@@ -246,6 +255,10 @@ class SyncService : Service() {
         private val CLIENT_CONFIG = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
         @Volatile var running = false
+            private set
+
+        /** Null when no ride is being downloaded. */
+        @Volatile var progress: Progress? = null
             private set
     }
 }

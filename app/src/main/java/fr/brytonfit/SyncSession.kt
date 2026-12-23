@@ -17,7 +17,9 @@ class SyncSession(private val io: Io) {
 
         /** [id] is null for a ride requested by another app. Returns false if the ride could not be written. */
         fun save(id: Int?, ride: ByteArray): Boolean
-        fun progress(done: Int, total: Int)
+
+        /** Ride [current] of [total] is being downloaded. Both are 0 when no ride is. */
+        fun progress(current: Int, total: Int)
         fun log(message: String)
     }
 
@@ -136,6 +138,7 @@ class SyncSession(private val io: Io) {
         request = null
         pending.clear()
         io.stopTimer()
+        io.progress(0, 0)
     }
 
     private companion object {
