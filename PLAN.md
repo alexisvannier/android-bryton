@@ -1,5 +1,8 @@
 # Plan : app Android de sauvegarde des .fit du Rider One
 
+> Plan de départ, conservé pour la description du protocole. L'app finale télécharge elle-même
+> les sorties, Bryton Active arrêté, au lieu d'écouter sa synchro. Voir le [README](README.md).
+
 ## Objectif
 
 Enregistrer chaque sortie du Rider One dans un dossier du téléphone, avant ou
