@@ -1,0 +1,4 @@
+configuration:
+  relief:
+    name: "Calculer le dénivelé"
+    description: "Télécharge une fois le relief de la zone (carré de 1°) depuis un serveur public. Les tracés ne sont jamais envoyés."

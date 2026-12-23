@@ -6,3 +6,5 @@ fit/
 .kotlin/
 .claude/
 dist/
+.omc/
+__pycache__/

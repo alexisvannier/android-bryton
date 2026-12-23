@@ -1,0 +1,4 @@
+configuration:
+  relief:
+    name: "Compute elevation"
+    description: "Downloads the terrain of the area (1° square) once from a public server. Rides are never sent."
