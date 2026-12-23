@@ -8,3 +8,4 @@ fit/
 dist/
 .omc/
 __pycache__/
+.DS_Store
