@@ -27,6 +27,13 @@ class MainActivity : Activity() {
             text = "Vérifier maintenant"
             setOnClickListener { startForegroundService(Intent(context, SyncService::class.java)) }
         }
+        val quit = Button(this).apply {
+            text = "Quitter"
+            setOnClickListener {
+                stopService(Intent(context, SyncService::class.java))
+                finishAndRemoveTask()
+            }
+        }
         counter = TextView(this).apply { textSize = 20f }
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         journal = TextView(this).apply { setTextIsSelectable(true) }
@@ -37,6 +44,7 @@ class MainActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             addView(button)
             addView(check)
+            addView(quit)
             addView(counter)
             addView(bar)
             addView(ScrollView(context).apply { addView(journal) })

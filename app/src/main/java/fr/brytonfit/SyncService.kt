@@ -60,6 +60,10 @@ class SyncService : Service() {
 
     /** Also called while running, to look for new rides. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startForeground(1, notification("En attente du Rider One"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         running = true
         if (gatt == null) {
@@ -73,7 +77,8 @@ class SyncService : Service() {
                 }
             }
         }
-        return START_STICKY
+        // Only the user starts the service: Android must not bring it back after closing the app.
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -243,9 +248,22 @@ class SyncService : Service() {
             .setContentIntent(
                 PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
             )
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    "Arrêter",
+                    PendingIntent.getService(
+                        this,
+                        0,
+                        Intent(this, SyncService::class.java).setAction(ACTION_STOP),
+                        PendingIntent.FLAG_IMMUTABLE,
+                    ),
+                ).build(),
+            )
             .build()
 
     companion object {
+        private const val ACTION_STOP = "fr.brytonfit.STOP"
         private const val CHANNEL = "listen"
         private const val TIMEOUT_MS = 10_000L
         private const val BUSY_RETRY_MS = 20L
