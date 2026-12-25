@@ -9,7 +9,7 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@android:drawable/stat_sys_download"
+        android:icon="@mipmap/ic_launcher"
         android:label="Bryton FIT"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
         <activity android:name=".MainActivity" android:exported="true">
